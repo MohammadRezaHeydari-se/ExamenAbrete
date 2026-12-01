@@ -23,4 +23,4 @@ Linux är första etappen. Den föreslagna labbmiljön använder en separat
 virtuell maskin för Zabbix Server och en testmaskin åt gången.
 
 Projektet är i planeringsfasen. Körinstruktioner läggs till när respektive
-steg har verifierats. Projektets checklista följs upp i GitHub Issues.
+steg har verifierats. Projektets checklista finns i [GitHub Issue #2](https://github.com/MohammadRezaHeydari-se/ExamenAbrete/issues/2).
