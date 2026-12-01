@@ -12,6 +12,7 @@ avvecklas automatiskt med VirtualBox och Zabbix.
 1. Ett kommando skapar och startar en virtuell Linuxmaskin, väntar tills
    maskinen är redo, installerar och konfigurerar Zabbix-agenten och
    verifierar att Zabbix tar emot mätdata.
+
 2. Ett separat kommando tar bort maskinen från övervakningen och raderar
    den därefter i VirtualBox. En planerad avveckling ska inte orsaka
    falska larm.
