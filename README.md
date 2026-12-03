@@ -4,23 +4,17 @@ Examensarbete inom DevOps Engineer (DEVOPS25) vid Nackademin.
 
 ## Syfte
 
-Projektet undersöker hur virtuella maskiner kan skapas, övervakas och
-avvecklas automatiskt med VirtualBox och Zabbix.
+Projektet undersöker hur virtuella Linuxmaskiner kan skapas, övervakas och avvecklas automatiskt med Hyper-V och Zabbix.
+
+## Labbmiljö och status
+
+Labbmiljön körs på Windows Server 2022 med Hyper-V i en labbmiljö. Zabbix Server och webbgränssnittet kör version 7.0.32 på Ubuntu Server 24.04.5 LTS i den virtuella maskinen `exa-zabbix`, tillsammans med PostgreSQL och Apache.
+
+Grundinstallationen är verifierad. Zabbix visar att servern körs och tar emot CPU-mätdata från sin egen Linux-VM. Nästa steg är att verifiera övervakning från en separat Linux-testmaskin.
 
 ## Planerat arbetsflöde
 
-1. Ett kommando skapar och startar en virtuell Linuxmaskin, väntar tills
-   maskinen är redo, installerar och konfigurerar Zabbix-agenten och
-   verifierar att Zabbix tar emot mätdata.
+1. Ett kommando skapar och startar en Linux-VM, väntar tills den är redo, installerar och konfigurerar Zabbix-agenten och verifierar att Zabbix tar emot färska mätdata.
+2. Ett separat kommando tar bort maskinen från övervakningen och raderar den därefter i Hyper-V. Testet ska visa att planerad avveckling inte orsakar falska larm.
 
-2. Ett separat kommando tar bort maskinen från övervakningen och raderar
-   den därefter i VirtualBox. En planerad avveckling ska inte orsaka
-   falska larm.
-
-## Omfattning och status
-
-Linux är första etappen. Den föreslagna labbmiljön använder en separat
-virtuell maskin för Zabbix Server och en testmaskin åt gången.
-
-Projektet är i planeringsfasen. Körinstruktioner läggs till när respektive
-steg har verifierats. Projektets checklista finns i [GitHub Issue #2](https://github.com/MohammadRezaHeydari-se/ExamenAbrete/issues/2).
+Se [rapportutkastet](docs/rapport.md) och [projektchecklistan](https://github.com/MohammadRezaHeydari-se/ExamenAbrete/issues/2).
