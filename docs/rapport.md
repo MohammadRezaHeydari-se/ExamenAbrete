@@ -24,6 +24,10 @@ Zabbix paketkälla lades till från projektets officiella paketarkiv. Det först
 | Versioner | Server och webbgränssnitt visade båda 7.0.32. |
 | Mätdata | Instrumentpanelen visade CPU-utnyttjande för Zabbix egen VM. |
 
+### Övervakning av en separat Linux-VM
+
+Testmaskinen `exa-linux-01` skapades manuellt i Hyper-V. Zabbix-agenten konfigurerades för passiva kontroller, vilket innebär att Zabbix-servern hämtar mätvärden från agenten. I **Monitoring → Latest data** visades `Available memory` på **1,53 GB**. Mätvärdet hade hämtats **9 sekunder** före skärmbilden. Totalt visade vyn **73 övervakningsobjekt med data**.
+
 ## Återstående verifiering
 
-Nästa steg är att förbereda en basavbildning, verifiera att en klon får egen identitet och få färska mätdata från en separat Linux-VM. Därefter testas hela flödet för skapande och avveckling, inklusive timeout, avbrott, upprepad avveckling och uteblivna falska larm. Handledarens bekräftelse av labbmiljön och avgränsningen återstår att dokumentera.
+Nästa steg är att förbereda en basavbildning och verifiera att en klon får ett eget värdnamn, ett eget maskin-ID och egna SSH-värdnycklar. Därefter testas hela flödet för skapande och avveckling, inklusive timeout, avbrott, upprepad avveckling och uteblivna falska larm. Handledarens bekräftelse av labbmiljön och avgränsningen återstår att dokumentera.

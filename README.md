@@ -10,7 +10,7 @@ Projektet undersöker hur virtuella Linuxmaskiner kan skapas, övervakas och avv
 
 Labbmiljön körs på Windows Server 2022 med Hyper-V i en labbmiljö. Zabbix Server och webbgränssnittet kör version 7.0.32 på Ubuntu Server 24.04.5 LTS i den virtuella maskinen `exa-zabbix`, tillsammans med PostgreSQL och Apache.
 
-Grundinstallationen är verifierad. Zabbix visar att servern körs och tar emot CPU-mätdata från sin egen Linux-VM. Nästa steg är att verifiera övervakning från en separat Linux-testmaskin.
+Grundinstallationen är verifierad. Zabbix visar att servern körs och tar emot CPU-mätdata från sin egen Linux-VM. Zabbix tar nu emot mätdata från den separata Linux-VM:n `exa-linux-01`. Nästa steg är att förbereda en basavbildning och verifiera att en klon får en egen identitet.
 
 ## Planerat arbetsflöde
 
