@@ -1,6 +1,6 @@
 # ExamenAbrete – rapportutkast
 
-Mohammad Reza Heydari · DevOps Engineer (DEVOPS25), Nackademin · Status 2 december 2026
+Mohammad Reza Heydari · DevOps Engineer (DEVOPS25), Nackademin · Status 7 december 2026
 
 ## Syfte och avgränsning
 
@@ -28,6 +28,12 @@ Zabbix paketkälla lades till från projektets officiella paketarkiv. Det först
 
 Testmaskinen `exa-linux-01` skapades manuellt i Hyper-V. Zabbix-agenten konfigurerades för passiva kontroller, vilket innebär att Zabbix-servern hämtar mätvärden från agenten. I **Monitoring → Latest data** visades `Available memory` på **1,53 GB**. Mätvärdet hade hämtats **9 sekunder** före skärmbilden. Totalt visade vyn **73 övervakningsobjekt med data**.
 
+### Automatiserad kloning och VM-meny
+
+Ubuntu-kloner skapades med PowerShell, Hyper-V och cloud-init. Klon nummer 07 anslöts till Zabbix utan att operatören behövde ange API-tokenen under körningen. Klon nummer 08 startade från den uppdelade versionen och fick en IPv4-adress via DHCP.
+
+En PowerShell-meny har lagts till för skapande, inventering och avveckling. Inventeringen hämtar nätverk och VHDX-storlek från Hyper-V samt tillgängliga gästvärden från Zabbix. Vid avveckling väljer operatören en VM efter listnummer. Verktyget binder valet till VM-ID, visar målet och kräver koden 0000. Det verifierar därefter att övervakningen är inaktiverad innan VM:n och dess disk tas bort. Värdposten sparas i inaktiverat skick.
+
 ## Återstående verifiering
 
-Nästa steg är att förbereda en basavbildning och verifiera att en klon får ett eget värdnamn, ett eget maskin-ID och egna SSH-värdnycklar. Därefter testas hela flödet för skapande och avveckling, inklusive timeout, avbrott, upprepad avveckling och uteblivna falska larm. Handledarens bekräftelse av labbmiljön och avgränsningen återstår att dokumentera.
+På labbvärden ska menyn provas med en befintlig testklon. Kontrollera nät och volymvärden, avbryt en borttagning med fel kod och verifiera därefter en bekräftad avveckling. Kontrollera den inaktiverade värdposten, att VM och VHDX har försvunnit samt om Zabbix registrerade något nytt falskt larm. Testa också timeout, avbrott och en upprepad avveckling.
