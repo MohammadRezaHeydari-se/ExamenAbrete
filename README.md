@@ -28,5 +28,6 @@ Grundinstallationen är verifierad. Zabbix visar att servern körs och tar emot 
 - **Create a VM** startar den befintliga Ubuntu-mallen. Bas-VM:n ska vara avstängd och Windows ADK:s Oscdimg ska vara installerat.
 - **List VMs and show details** visar en numrerad Hyper-V-lista. Välj ett nummer för att se nät, IP, CPU, minne och VHDX-storlek. När Zabbix har mätvärden visas också gäst-OS och volymvärden med tidpunkt. Värden för ledigt utrymme visas när en sådan mätpunkt finns.
 - **Remove a lab VM** listar labb-VM:ar. Välj en VM, granska förhandsvisningen och skriv `0000` för att genomföra borttagningen. Övervakningen inaktiveras och kontrolleras först. Därefter tas VM:n och dess verifierade VHDX bort. Den inaktiverade värdposten finns kvar i Zabbix.
+- **Resume Zabbix monitoring** visar startade labb-VM:ar med inaktiverad övervakning. Bekräfta med `YES`. Hyper-V måste rapportera samma IP som Zabbix använder för agenten.
 
 Se [rapportutkastet](docs/rapport.md) och [projektchecklistan](https://github.com/MohammadRezaHeydari-se/ExamenAbrete/issues/2).

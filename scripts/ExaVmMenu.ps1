@@ -37,6 +37,7 @@ do {
     Write-Host '1. Create a VM'
     Write-Host '2. List VMs and show details'
     Write-Host '3. Remove a lab VM'
+    Write-Host '4. Resume Zabbix monitoring'
     Write-Host '0. Exit'
     $option = Read-Host 'Choose an option'
     try {
@@ -66,6 +67,7 @@ do {
                     }
                 }
             }
+            '4' { & (Join-Path $PSScriptRoot 'Resume-ExaMonitoring.ps1') }
             '0' { }
             default { Write-Host 'Invalid option.' }
         }
