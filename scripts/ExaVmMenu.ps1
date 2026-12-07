@@ -1,0 +1,76 @@
+#Requires -Version 5.1
+#Requires -RunAsAdministrator
+
+$ErrorActionPreference = 'Stop'
+Import-Module (Join-Path $PSScriptRoot 'modules/VmDetails.psm1')
+
+function Select-ExaVM {
+    param([switch]$ForRemoval)
+
+    $machines = @(Get-VM | Sort-Object Name)
+    if ($ForRemoval) {
+        $machines = @($machines | Where-Object { $_.Name -match '\Aexa-(linux|windows)-[0-9]{2,}\z' })
+    }
+    if ($machines.Count -eq 0) {
+        Write-Host 'No matching virtual machines.'
+        return
+    }
+
+    for ($index = 0; $index -lt $machines.Count; $index++) {
+        $vm = $machines[$index]
+        Write-Host ('{0}. {1} ({2})' -f ($index + 1), $vm.Name, $vm.State)
+    }
+    $number = 0
+    $selection = Read-Host 'Select a VM number (0 to go back)'
+    if (-not [int]::TryParse($selection, [ref]$number) -or
+        $number -lt 0 -or $number -gt $machines.Count) {
+        Write-Host 'Invalid selection.'
+        return
+    }
+    if ($number -gt 0) {
+        $machines[$number - 1]
+    }
+}
+
+do {
+    Write-Host ''
+    Write-Host '1. Create a VM'
+    Write-Host '2. List VMs and show details'
+    Write-Host '3. Remove a lab VM'
+    Write-Host '0. Exit'
+    $option = Read-Host 'Choose an option'
+    try {
+        switch ($option) {
+            '1' {
+                Write-Host '1. Ubuntu Server 24.04'
+                if ((Read-Host 'Choose a template (0 to go back)') -eq '1') {
+                    & (Join-Path $PSScriptRoot 'New-ExaLinuxClone.ps1')
+                }
+            }
+            '2' {
+                $vm = Select-ExaVM
+                if ($vm) {
+                    Show-ExaVmDetails -VMId $vm.Id
+                }
+            }
+            '3' {
+                $vm = Select-ExaVM -ForRemoval
+                if ($vm) {
+                    $removeScript = Join-Path $PSScriptRoot 'Remove-ExaLinuxClone.ps1'
+                    & $removeScript -Name $vm.Name -VMId $vm.Id -WhatIf
+                    if ((Read-Host "Type 0000 to permanently remove $($vm.Name) and its disk") -ceq '0000') {
+                        & $removeScript -Name $vm.Name -VMId $vm.Id -Confirm:$false
+                    }
+                    else {
+                        Write-Host 'Removal cancelled.'
+                    }
+                }
+            }
+            '0' { }
+            default { Write-Host 'Invalid option.' }
+        }
+    }
+    catch {
+        Write-Warning $_.Exception.Message
+    }
+} while ($option -ne '0')
