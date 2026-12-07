@@ -1,0 +1,27 @@
+#cloud-config
+preserve_hostname: false
+hostname: __CLONE_NAME__
+manage_etc_hosts: true
+ssh_deletekeys: true
+ssh_genkeytypes: [rsa, ecdsa, ed25519]
+runcmd:
+  - |
+    set -eu
+    for attempt in 1 2 3 4 5; do
+      if apt-get update -o APT::Update::Error-Mode=any; then
+        break
+      fi
+      test "$attempt" -lt 5 || exit 1
+      sleep 10
+    done
+    if ! apt-cache show zabbix-agent >/dev/null 2>&1; then
+      wget -q -O /tmp/zabbix-release.deb 'https://repo.zabbix.com/zabbix/7.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest_7.0+ubuntu24.04_all.deb'
+      dpkg -i /tmp/zabbix-release.deb
+      apt-get update -o APT::Update::Error-Mode=any
+    fi
+    DEBIAN_FRONTEND=noninteractive apt-get install -y zabbix-agent
+    conf=/etc/zabbix/zabbix_agentd.conf
+    sed -i '/^[[:space:]]*Server=/d; /^[[:space:]]*ServerActive=/d; /^[[:space:]]*Hostname=/d' "$conf"
+    printf '\nServer=%s\nHostname=%s\n' '__ZABBIX_SERVER__' '__CLONE_NAME__' >> "$conf"
+    systemctl enable zabbix-agent
+    systemctl restart zabbix-agent
