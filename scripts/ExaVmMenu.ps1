@@ -38,6 +38,8 @@ do {
     Write-Host '2. List VMs and show details'
     Write-Host '3. Remove a lab VM'
     Write-Host '4. Resume Zabbix monitoring'
+    Write-Host '5. Back up a VM'
+    Write-Host '6. Restore a VM for offline testing'
     Write-Host '0. Exit'
     $option = Read-Host 'Choose an option'
     try {
@@ -68,6 +70,21 @@ do {
                 }
             }
             '4' { & (Join-Path $PSScriptRoot 'Resume-ExaMonitoring.ps1') }
+            '5' {
+                $vm = Select-ExaVM
+                if ($vm) {
+                    & (Join-Path $PSScriptRoot 'Backup-ExaVM.ps1') -VMId $vm.Id
+                }
+            }
+            '6' {
+                $configPath = Read-Host 'Path to the exported .vmcx file (Enter to go back)'
+                if ($configPath) {
+                    $name = Read-Host 'Base name for the test VM (example exa-restore-10, without a date)'
+                    if ($name) {
+                        & (Join-Path $PSScriptRoot 'Restore-ExaVM.ps1') -ConfigPath $configPath.Trim('"') -Name $name
+                    }
+                }
+            }
             '0' { }
             default { Write-Host 'Invalid option.' }
         }
