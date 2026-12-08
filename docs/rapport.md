@@ -37,3 +37,9 @@ En PowerShell-meny har lagts till för skapande, inventering och avveckling. Inv
 ## Återstående verifiering
 
 På labbvärden ska menyn provas med en befintlig testklon. Kontrollera nät och volymvärden, avbryt en borttagning med fel kod och verifiera därefter en bekräftad avveckling. Kontrollera den inaktiverade värdposten, att VM och VHDX har försvunnit samt om Zabbix registrerade något nytt falskt larm. Testa också timeout, avbrott och en upprepad avveckling.
+
+## Test av säkerhetskopiering och återställning
+
+Den 8 december 2026 verifierades en manuell återställning av exporten från `exa-linux-10`. Kopian fick namnet `exa-restore-10` och ett nytt Hyper-V-ID. Båda VM:arna kördes samtidigt och kopian saknade en ansluten virtuell switch. Ubuntu startade, inloggningen fungerade och rotfilsystemet var tillgängligt.
+
+Menyn har fått funktioner för manuell export med två sparade versioner per VM och för isolerad återställning. Menyflödet, automatisk gallring och hantering av misslyckad export återstår att testa på Hyper-V-värden. Ett senare steg är att verifiera byte till en återställd VM och ny insamling i Zabbix.

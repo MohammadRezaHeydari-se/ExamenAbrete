@@ -30,4 +30,9 @@ Grundinstallationen är verifierad. Zabbix visar att servern körs och tar emot 
 - **Remove a lab VM** listar labb-VM:ar. Välj en VM, granska förhandsvisningen och skriv `0000` för att genomföra borttagningen. Övervakningen inaktiveras och kontrolleras först. Därefter tas VM:n och dess verifierade VHDX bort. Den inaktiverade värdposten finns kvar i Zabbix.
 - **Resume Zabbix monitoring** visar startade labb-VM:ar med inaktiverad övervakning. Bekräfta med `YES`. Hyper-V måste rapportera samma IP som Zabbix använder för agenten.
 
+## Säkerhetskopiering och återställning
+
+- **Back up a VM** exporterar den valda VM:n till `C:\ExaBackups\<VM-ID>\<VM-namn>-<ååmmdd>`. Datumet anges i UTC. Vid flera exporter samma dag läggs `-02`, `-03` och så vidare till. Gallringen använder exportens fullständiga sluttid. De två nyaste slutförda exporterna per VM-ID sparas. Äldre exporter i den nya katalogstrukturen rensas efter en lyckad export. Det behövs tillfälligt plats för en tredje kopia.
+- **Restore a VM for offline testing** listar exporter under `C:\ExaBackups`. Välj en export med dess nummer och ange ett basnamn som börjar med `exa-restore-`. Menyn lägger till UTC-datum och vid behov ett löpnummer. Den skapar en kopia med nytt Hyper-V-ID under `C:\VMS`, kopplar bort nätet och stänger av automatisk start. Starta kopian manuellt och kontrollera den i konsolen. Äldre manuella exporter kan också användas som källa.
+
 Se [rapportutkastet](docs/rapport.md) och [projektchecklistan](https://github.com/MohammadRezaHeydari-se/ExamenAbrete/issues/2).
