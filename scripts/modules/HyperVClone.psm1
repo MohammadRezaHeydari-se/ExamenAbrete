@@ -21,13 +21,17 @@ function Get-ExaBaseDisk {
 }
 
 function Start-ExaClone {
-    param([string]$Name, [string]$Directory, [string]$Disk, [string]$SwitchName, [string]$SeedIso)
+    param([string]$Name, [string]$Directory, [string]$Disk, [string]$SwitchName, [string]$SeedIso,
+        [Parameter(Mandatory)]$BaseFirmware)
 
     $vm = New-VM -Name $Name -Generation 2 -MemoryStartupBytes 2GB `
         -VHDPath $Disk -Path $Directory -SwitchName $SwitchName
     Set-VMProcessor -VM $vm -Count 2
-    Set-VMFirmware -VM $vm -EnableSecureBoot On `
-        -SecureBootTemplate MicrosoftUEFICertificateAuthority
+    $secureBoot = @{ EnableSecureBoot = $BaseFirmware.SecureBoot }
+    if ($BaseFirmware.SecureBoot -eq 'On') {
+        $secureBoot.SecureBootTemplateId = $BaseFirmware.SecureBootTemplateId
+    }
+    Set-VMFirmware -VM $vm @secureBoot
     Add-VMDvdDrive -VM $vm -Path $SeedIso | Out-Null
     Start-VM -VM $vm | Out-Null
 }

@@ -75,7 +75,7 @@ try {
                     [pscustomobject]@{ FullName = $_.FullName; CompletedUtc = $time.UtcDateTime }
                 }
             }
-        } | Sort-Object CompletedUtc -Descending | Select-Object -Skip 2)
+        } | Sort-Object CompletedUtc -Descending | Select-Object -Skip 1)
     foreach ($oldBackup in $oldBackups) {
         Remove-Item -LiteralPath $oldBackup.FullName -Recurse -Force
         Write-Host "Removed old backup: $($oldBackup.FullName)"
