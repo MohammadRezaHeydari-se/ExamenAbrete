@@ -11,6 +11,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'modules/Zabbix.psm1')
+Import-Module (Join-Path $PSScriptRoot 'modules/VmStorage.psm1')
 
 $expectedDisk = Join-Path (Join-Path 'C:\VMS' $Name) "$Name.vhdx"
 $allVms = @(Get-VM)
@@ -95,3 +96,9 @@ catch {
     throw "VM removed and monitoring disabled. Disk cleanup failed at $expectedDisk. $($_.Exception.Message)"
 }
 Write-Host "Disk: deleted $expectedDisk."
+try {
+    Remove-ExaRetiredCloneFolder -DiskPath $expectedDisk
+}
+catch {
+    Write-Warning "VM and disk removed. Folder cleanup skipped or incomplete: $($_.Exception.Message)"
+}

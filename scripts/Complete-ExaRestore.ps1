@@ -5,6 +5,7 @@ param([Parameter(Mandatory)][guid]$RestoredId)
 
 $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'modules/Zabbix.psm1')
+Import-Module (Join-Path $PSScriptRoot 'modules/VmStorage.psm1')
 
 function Get-RetirementDisk {
     param($VM, [string]$ExpectedPath)
@@ -186,5 +187,11 @@ try {
 }
 catch {
     throw "Replacement is running. The old VM was removed, but disk cleanup failed at ${diskPath}: $_"
+}
+try {
+    Remove-ExaRetiredCloneFolder -DiskPath $diskPath
+}
+catch {
+    Write-Warning "VM and disk removed. Folder cleanup skipped or incomplete: $($_.Exception.Message)"
 }
 Write-Host "Replacement complete: $name ($RestoredId), IP $ip. Old VM and VHDX removed."
