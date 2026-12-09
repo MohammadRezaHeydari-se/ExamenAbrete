@@ -21,6 +21,7 @@ foreach ($path in $tokenFile, $oscdimgPath) {
 }
 
 $baseDisk = Get-ExaBaseDisk -Name $baseName -SwitchName $switchName
+$baseFirmware = Get-VMFirmware -VMName $baseName
 $api = @{
     Uri = 'http://127.0.0.1:8080/zabbix/api_jsonrpc.php'
     Token = (Get-Content -LiteralPath $tokenFile -Raw).Trim() | ConvertTo-SecureString
@@ -62,7 +63,7 @@ try {
     $seedIso = New-ExaSeedIso -Name $cloneName -Directory $cloneDir `
         -Server $zabbixServer -OscdimgPath $oscdimgPath
     Start-ExaClone -Name $cloneName -Directory $cloneDir -Disk $cloneDisk `
-        -SwitchName $switchName -SeedIso $seedIso
+        -SwitchName $switchName -SeedIso $seedIso -BaseFirmware $baseFirmware
 
     Write-Host "Waiting for a DHCP address for $cloneName"
     $cloneIP = Wait-ExaCloneAddress -Name $cloneName
