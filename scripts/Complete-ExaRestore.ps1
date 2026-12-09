@@ -108,10 +108,10 @@ try {
     if ($disabled.Count -ne 1 -or $disabled[0].hostid -ne $hostId -or $disabled[0].status -ne '1') {
         throw 'Could not verify that Zabbix monitoring was paused.'
     }
-    Disconnect-VMNetworkAdapter -VM $original
+    Disconnect-VMNetworkAdapter -VMNetworkAdapter (Get-VMNetworkAdapter -VM $original)
     Stop-VM -VM $restored -Confirm:$false
     Get-VMNetworkAdapter -VM $restored | Set-VMNetworkAdapter -StaticMacAddress $mac
-    Connect-VMNetworkAdapter -VM $restored -SwitchName $switchName
+    Connect-VMNetworkAdapter -VMNetworkAdapter (Get-VMNetworkAdapter -VM $restored) -SwitchName $switchName
     Start-VM -VM $restored
 
     $deadline = (Get-Date).AddMinutes(3)
@@ -156,10 +156,10 @@ catch {
     try {
         $restored = Get-VM -Id $RestoredId
         $original = Get-VM -Id $sourceId
-        Disconnect-VMNetworkAdapter -VM $restored
+        Disconnect-VMNetworkAdapter -VMNetworkAdapter (Get-VMNetworkAdapter -VM $restored)
         if ($restored.Name -ne $restoreName) { Rename-VM -VM $restored -NewName $restoreName }
         if ($original.Name -ne $name) { Rename-VM -VM $original -NewName $name }
-        Connect-VMNetworkAdapter -VM $original -SwitchName $switchName
+        Connect-VMNetworkAdapter -VMNetworkAdapter (Get-VMNetworkAdapter -VM $original) -SwitchName $switchName
         if ($original.State -eq 'Off') { Start-VM -VM $original }
         Invoke-ZabbixApi @api -Method 'hostinterface.update' -Parameters @{
             interfaceid = $interface.interfaceid
