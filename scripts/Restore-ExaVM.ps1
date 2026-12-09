@@ -26,7 +26,12 @@ New-Item -ItemType Directory -Path $destination | Out-Null
 $vm = Import-VM -Path $config.FullName -Copy -GenerateNewId `
     -VirtualMachinePath $destination -VhdDestinationPath $destination -SnapshotFilePath $destination
 
-Set-VM -VM $vm -AutomaticStartAction Nothing
+$sourceId = [guid]::Empty
+$notes = ''
+if ([guid]::TryParse($config.BaseName, [ref]$sourceId)) {
+    $notes = "ExamenAbrete restore source: $sourceId"
+}
+Set-VM -VM $vm -AutomaticStartAction Nothing -Notes $notes
 Get-VMNetworkAdapter -VM $vm | Where-Object SwitchName | Disconnect-VMNetworkAdapter
 Rename-VM -VM $vm -NewName $Name
 

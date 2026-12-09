@@ -19,7 +19,7 @@ Grundinstallationen är verifierad. Zabbix visar att servern körs och tar emot 
 
 ## Kör VM-menyn
 
-Öppna Windows PowerShell 5.1 som administratör på Hyper-V-värden. Öppna den befintliga SSH-tunneln till Zabbix och använd samma Windows-konto som sparade den krypterade API-tokenen. Tokenen läses från `%LOCALAPPDATA%\ExamenAbrete-zabbix-token.txt`.
+Öppna Windows PowerShell 5.1 som administratör på Hyper-V-värden. Använd samma Windows-konto som sparade den krypterade API-tokenen. Menyn öppnar vid behov en SSH-tunnel till Zabbix i ett separat fönster. Tokenen läses från `%LOCALAPPDATA%\ExamenAbrete-zabbix-token.txt`.
 
 ```powershell
 .\scripts\ExaVmMenu.ps1
@@ -34,5 +34,8 @@ Grundinstallationen är verifierad. Zabbix visar att servern körs och tar emot 
 
 - **Back up a VM** exporterar den valda VM:n till `C:\ExaBackups\<VM-ID>\<VM-namn>-<ååmmdd>`. Datumet anges i UTC. Vid flera exporter samma dag läggs `-02`, `-03` och så vidare till. Gallringen använder exportens fullständiga sluttid. De två nyaste slutförda exporterna per VM-ID sparas. Äldre exporter i den nya katalogstrukturen rensas efter en lyckad export. Det behövs tillfälligt plats för en tredje kopia.
 - **Restore a VM for offline testing** listar exporter under `C:\ExaBackups`. Välj en export med dess nummer och ange ett basnamn som börjar med `exa-restore-`. Menyn lägger till UTC-datum och vid behov ett löpnummer. Den skapar en kopia med nytt Hyper-V-ID under `C:\VMS`, kopplar bort nätet och stänger av automatisk start. Starta kopian manuellt och kontrollera den i konsolen. Äldre manuella exporter kan också användas som källa.
+
+- **Replace a lab VM with a tested restore** kräver en startad, övervakad Linux-klon och en startad, frånkopplad kopia från alternativ 6. Kontrollera kopian i konsolen. Välj den under alternativ 7 och bekräfta borttagningen av originalet med `0000`. Verktyget matchar kopian mot originalets Hyper-V-ID från exporten, pausar övervakningen och flyttar nätanslutningen med originalets MAC-adress. När Hyper-V rapporterar en labb-IP och samma Zabbix-värd har fått ett nytt minnesvärde får kopian originalets namn och originalets VM och VHDX tas bort. Fel före borttagningen utlöser ett försök att återställa originalets nät och övervakning.
+- Använd en ny kopia för testet. Kopior skapade innan käll-ID sparades visas inte i alternativ 7. Originalet måste ha sin VHDX på standardplatsen `C:\VMS\<namn>\<namn>.vhdx` och sakna checkpoints. Den ersättande VM:n behåller sin egen VHDX-sökväg, så standardflödet för borttagning och ytterligare automatiska byten behöver stöd för den sökvägen.
 
 Se [rapportutkastet](docs/rapport.md) och [projektchecklistan](https://github.com/MohammadRezaHeydari-se/ExamenAbrete/issues/2).

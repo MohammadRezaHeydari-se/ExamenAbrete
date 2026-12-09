@@ -43,3 +43,9 @@ På labbvärden ska menyn provas med en befintlig testklon. Kontrollera nät och
 Den 8 december 2026 verifierades en manuell återställning av exporten från `exa-linux-10`. Kopian fick namnet `exa-restore-10` och ett nytt Hyper-V-ID. Båda VM:arna kördes samtidigt och kopian saknade en ansluten virtuell switch. Ubuntu startade, inloggningen fungerade och rotfilsystemet var tillgängligt.
 
 Menyn har fått funktioner för manuell export med två sparade versioner per VM och för isolerad återställning. Menyflödet, automatisk gallring och hantering av misslyckad export återstår att testa på Hyper-V-värden. Ett senare steg är att verifiera byte till en återställd VM och ny insamling i Zabbix.
+
+### Byte till en återställd VM
+
+I det manuella nätverkstestet fick den återställda maskinen först bara loopback som IPv4-adress. Netplan matchade originalets MAC-adress. När originalet kopplades från och MAC-adressen flyttades till kopian fick kopian en DHCP-adress. För att Hyper-V skulle kunna läsa adressen behövde KVP-tjänsten dessutom verktygspaketet för den körande Ubuntu-kärnan.
+
+Menyflödet för byte kräver en isolerad och kontrollerad kopia. Efter operatörens bekräftelse valideras en ny mätning i Zabbix innan kopian tar över namnet och originalet tas bort. Samma Zabbix-värd används för att behålla dess historik. Det automatiserade flödet ska verifieras i labbet med både lyckat byte och utebliven IP eller mätning.

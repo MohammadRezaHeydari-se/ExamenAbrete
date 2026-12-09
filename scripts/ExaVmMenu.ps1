@@ -5,11 +5,17 @@ $ErrorActionPreference = 'Stop'
 Import-Module (Join-Path $PSScriptRoot 'modules/VmDetails.psm1')
 
 function Select-ExaVM {
-    param([switch]$ForRemoval)
+    param([switch]$ForRemoval, [switch]$ForReplacement)
 
     $machines = @(Get-VM | Sort-Object Name)
     if ($ForRemoval) {
         $machines = @($machines | Where-Object { $_.Name -match '\Aexa-(linux|windows)-[0-9]{2,}\z' })
+    }
+    if ($ForReplacement) {
+        $machines = @($machines | Where-Object {
+            $_.Name -match '\Aexa-restore-' -and $_.State -eq 'Running' -and
+            $_.Notes -like 'ExamenAbrete restore source: *'
+        })
     }
     if ($machines.Count -eq 0) {
         Write-Host 'No matching virtual machines.'
@@ -143,6 +149,7 @@ try {
         Write-Host '4. Resume Zabbix monitoring'
         Write-Host '5. Back up a VM'
         Write-Host '6. Restore a VM for offline testing'
+        Write-Host '7. Replace a lab VM with a tested restore'
         Write-Host '0. Exit'
         $option = Read-Host 'Choose an option'
         try {
@@ -197,6 +204,13 @@ try {
                         if ($name) {
                             & (Join-Path $PSScriptRoot 'Restore-ExaVM.ps1') -ConfigPath $backup.ConfigPath -Name $name
                         }
+                    }
+                }
+                '7' {
+                    $vm = Select-ExaVM -ForReplacement
+                    if ($vm) {
+                        Initialize-ExaZabbixTunnel
+                        & (Join-Path $PSScriptRoot 'Complete-ExaRestore.ps1') -RestoredId $vm.Id
                     }
                 }
                 '0' { }
