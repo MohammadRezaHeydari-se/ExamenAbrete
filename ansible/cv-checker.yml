@@ -1,0 +1,108 @@
+---
+- name: Deploy CV Checker on lab web servers
+  hosts: cv_web
+  become: true
+  vars:
+    cv_revision: ce5cff4ae5fca56ba58d6491dce8c19cd7d03dfe
+    cv_image: "cv-checker:{{ cv_revision }}"
+  tasks:
+    - name: Install runtime and web proxy
+      ansible.builtin.apt:
+        name: [docker.io, git, nginx]
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Start Docker
+      ansible.builtin.systemd_service:
+        name: docker
+        state: started
+        enabled: true
+
+    - name: Check out the selected CV Checker revision
+      ansible.builtin.git:
+        repo: https://github.com/MohammadRezaHeydari-se/cv-checker-cicd.git
+        dest: /opt/cv-checker-source
+        version: "{{ cv_revision }}"
+
+    - name: Inspect the versioned image
+      ansible.builtin.command: "docker image inspect {{ cv_image }}"
+      register: cv_image_check
+      changed_when: false
+      failed_when: cv_image_check.rc not in [0, 1]
+
+    - name: Build the selected image
+      ansible.builtin.command:
+        argv: [docker, build, --build-arg, "APP_VERSION={{ cv_revision }}", -t, "{{ cv_image }}", /opt/cv-checker-source]
+      when: cv_image_check.rc != 0
+
+    - name: Check the deployed container image
+      ansible.builtin.command:
+        argv: [docker, inspect, --type, container, --format, !unsafe '{{.Config.Image}}', cv-checker]
+      register: cv_container
+      changed_when: false
+      failed_when: cv_container.rc not in [0, 1]
+
+    - name: Replace a container running a different image
+      ansible.builtin.command: docker rm -f cv-checker
+      when: cv_container.rc == 0 and cv_container.stdout != cv_image
+
+    - name: Run CV Checker on the loopback interface
+      ansible.builtin.command:
+        argv: [docker, run, -d, --name, cv-checker, --restart, unless-stopped, -p, "127.0.0.1:8080:8080", "{{ cv_image }}"]
+      when: cv_container.rc != 0 or cv_container.stdout != cv_image
+
+    - name: Start an existing container if stopped
+      ansible.builtin.command: docker start cv-checker
+      when: cv_container.rc == 0 and cv_container.stdout == cv_image
+      changed_when: false
+
+    - name: Check application health before configuring the proxy
+      ansible.builtin.uri:
+        url: http://127.0.0.1:8080/health
+      register: cv_health
+      until: cv_health.status == 200
+      retries: 12
+      delay: 5
+
+    - name: Configure the Nginx lab site
+      ansible.builtin.copy:
+        dest: /etc/nginx/sites-available/default
+        mode: '0644'
+        content: |
+          server {
+              listen 80 default_server;
+              server_name _;
+              client_max_body_size 10m;
+              add_header X-Backend $hostname always;
+
+              location / {
+                  proxy_pass http://127.0.0.1:8080;
+                  proxy_set_header Host $host;
+              }
+          }
+      notify: Reload nginx
+
+    - name: Validate the complete Nginx configuration
+      ansible.builtin.command: /usr/sbin/nginx -t
+      changed_when: false
+
+    - name: Start Nginx
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: started
+        enabled: true
+
+    - name: Apply proxy changes before verification
+      ansible.builtin.meta: flush_handlers
+
+    - name: Verify the proxied health endpoint and backend identity
+      ansible.builtin.uri:
+        url: http://127.0.0.1/health
+      register: cv_proxy
+      failed_when: cv_proxy.status != 200 or cv_proxy.x_backend | default('') != ansible_facts.hostname
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.systemd_service:
+        name: nginx
+        state: reloaded
