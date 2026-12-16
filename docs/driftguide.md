@@ -34,11 +34,11 @@ Read-Host 'Zabbix API token' -AsSecureString |
 4. Välj **3** för att avveckla en separat testklon. Kontrollera namn, VM-ID och disk i förhandsvisningen. Bekräfta med `0000`. Zabbix-värden måste vara verifierat inaktiverad innan VM:n tas bort. Värdposten finns sedan kvar som inaktiverad. Ta bort posten manuellt om även historiken ska raderas och namnet ska kunna återanvändas.
 5. Kontrollera direkt efteråt att VM och disk är borta. Kontrollera **Monitoring → Problems** för testvärden under och efter avvecklingen. Spara tidsstämplarna till redovisningen. Val **4** används i stället för en VM som fortfarande finns och bara har pausad övervakning. Bekräfta med `YES` efter IP-kontrollen.
 
-På den testade lagringsgrenen kan klonmappen också städas efter att disken tagits bort. Okända filer och referenser från en annan VM eller checkpoint gör att mappen lämnas kvar för granskning. En halvfärdig klon utan värdpost kan behöva städas separat eftersom val 3 kontrollerar att Zabbix-värden finns. Identifiera den via VM-ID och diskväg innan någon fil tas bort.
+Klonmappen kan också städas efter att disken tagits bort. Okända filer och referenser från en annan VM eller checkpoint gör att mappen lämnas kvar för granskning. En halvfärdig klon utan värdpost kan behöva städas separat eftersom val 3 kontrollerar att Zabbix-värden finns. Identifiera den via VM-ID och diskväg innan någon fil tas bort.
 
 ## Backup och Restore
 
-- **5** exporterar till `C:\ExaBackups\<VM-ID>\<version>`. På `main` sparas två slutförda versioner per VM-ID. På lagringsgrenen sparas den senaste slutförda exporten efter lyckad ny export. Det måste därför finnas utrymme för den nya exporten medan en äldre kopia ligger kvar.
+- **5** exporterar till `C:\ExaBackups\<VM-ID>\<version>`. Den senaste slutförda exporten per VM-ID sparas. Äldre hanterade exporter rensas efter en lyckad ny export. Det måste därför finnas utrymme för den nya exporten medan en äldre kopia ligger kvar.
 - **6** skapar en kopia med nytt VM-ID och utan nätanslutning. Starta kopian manuellt och kontrollera att Ubuntu går att logga in på.
 - **7** kräver en startad, övervakad originalklon och en startad, isolerad kopia från alternativ 6. Originalet behöver ha förväntad VHDX-sökväg och sakna checkpoints. Granska målet innan `0000`. Skriptet pausar övervakningen, flyttar nät och MAC-adress och återanvänder sedan värdposten. Först efter en färsk mätning byter kopian namn och originalet tas bort. Kopian ligger kvar på sin egen Restore-sökväg. Vid ett fel före borttagningen försöker skriptet rulla tillbaka.
 
