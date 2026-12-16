@@ -30,3 +30,9 @@ Labbet behöver Hyper-V, en avstängd Ubuntu-mall, en fungerande Zabbix-server, 
 ## Var funktionerna finns
 
 `main` innehåller Hyper-V-menyn och Restore-flödet. Den testade lagringsändringen och Secure Boot-korrigeringen finns på [feat/vm-storage-cleanup](https://github.com/MohammadRezaHeydari-se/ExamenAbrete/tree/feat/vm-storage-cleanup). Ansible för CV Checker finns på [feat/cv-checker-ansible](https://github.com/MohammadRezaHeydari-se/ExamenAbrete/tree/feat/cv-checker-ansible). Driftguiden innehåller också de manuella HAProxy- och Zabbix-inställningarna som användes i labbet.
+
+## Lagring och städning
+
+När en labb-VM tas bort eller ersätts städar verktyget klonmappen efter att VHDX-filen har tagits bort. Mappar med oväntade filer eller referenser från en VM eller checkpoint lämnas kvar för granskning.
+
+Den senaste slutförda exporten per VM-ID sparas. Äldre hanterade exporter rensas först när en ny export har slutförts.
