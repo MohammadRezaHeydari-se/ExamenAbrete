@@ -29,7 +29,7 @@ Labbet behöver Hyper-V, en avstängd Ubuntu-mall, en fungerande Zabbix-server, 
 
 ## Var funktionerna finns
 
-`main` innehåller Hyper-V-menyn och Restore-flödet. Den testade lagringsändringen och Secure Boot-korrigeringen finns på [feat/vm-storage-cleanup](https://github.com/MohammadRezaHeydari-se/ExamenAbrete/tree/feat/vm-storage-cleanup). Ansible för CV Checker finns på [feat/cv-checker-ansible](https://github.com/MohammadRezaHeydari-se/ExamenAbrete/tree/feat/cv-checker-ansible). Driftguiden innehåller också de manuella HAProxy- och Zabbix-inställningarna som användes i labbet.
+`main` innehåller Hyper-V-menyn och Restore-flödet. Lagringsstädningen och Secure Boot-korrigeringen finns också på `main`. Ansible för CV Checker finns på [feat/cv-checker-ansible](https://github.com/MohammadRezaHeydari-se/ExamenAbrete/tree/feat/cv-checker-ansible). Driftguiden innehåller också de manuella HAProxy- och Zabbix-inställningarna som användes i labbet.
 
 ## Lagring och städning
 
